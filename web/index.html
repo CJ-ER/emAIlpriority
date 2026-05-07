@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>EmailPriority Launcher</title>
+
+  <link rel="stylesheet" href="/web/style.css" />
+</head>
+<body>
+  <!-- ONBOARDING -->
+  <div id="onboarding" class="onboarding hidden">
+    <div class="onboarding-card">
+      <div class="onboarding-header">
+        <div>
+          <span class="app-badge">EmailPriority IA</span>
+          <h1>Configura tu bandeja inteligente</h1>
+          <p>
+            Antes de empezar, dime qué significa para ti un correo importante.
+            Esto ajustará la prioridad automáticamente.
+          </p>
+        </div>
+      </div>
+
+      <div class="wizard-progress">
+        <span class="step-dot active" data-step-dot="1"></span>
+        <span class="step-dot" data-step-dot="2"></span>
+        <span class="step-dot" data-step-dot="3"></span>
+        <span class="step-dot" data-step-dot="4"></span>
+      </div>
+
+      <section class="wizard-step active" data-step="1">
+        <h2>Remitentes VIP</h2>
+        <p>Emails o dominios que siempre serán tratados como alta prioridad.</p>
+        <textarea id="vipSendersInput" placeholder="@uah.es, profesor@uah.es, rrhh@empresa.com"></textarea>
+      </section>
+
+      <section class="wizard-step" data-step="2">
+        <h2>Palabras de alta prioridad</h2>
+        <p>Si aparecen en asunto o cuerpo, el correo se marcará como importante.</p>
+        <textarea id="highKeywordsInput" placeholder="urgente, entrevista, plazo, reunión, contraseña, factura vencida"></textarea>
+      </section>
+
+      <section class="wizard-step" data-step="3">
+        <h2>Baja prioridad y spam</h2>
+
+        <label>Baja prioridad</label>
+        <textarea id="lowKeywordsInput" placeholder="recordatorio, actualización, notificación"></textarea>
+
+        <label>Spam / promociones</label>
+        <textarea id="spamKeywordsInput" placeholder="newsletter, descuento, promoción, unsubscribe, publicidad"></textarea>
+      </section>
+
+      <section class="wizard-step" data-step="4">
+        <h2>Reglas por contexto</h2>
+        <p>Define cómo tratar automáticamente cada tipo de correo.</p>
+
+        <div class="context-grid">
+          <label>Trabajo <select data-context="trabajo"></select></label>
+          <label>Estudios <select data-context="estudios"></select></label>
+          <label>Finanzas <select data-context="finanzas"></select></label>
+          <label>Seguridad <select data-context="seguridad"></select></label>
+          <label>Compras <select data-context="compras"></select></label>
+          <label>Promociones <select data-context="promociones"></select></label>
+          <label>Personal <select data-context="personal"></select></label>
+          <label>General <select data-context="general"></select></label>
+        </div>
+      </section>
+
+      <div class="wizard-actions">
+        <button id="prevStepBtn" class="btn secondary">Atrás</button>
+        <button id="nextStepBtn" class="btn primary">Siguiente</button>
+        <button id="finishOnboardingBtn" class="btn primary hidden">Guardar configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">EP</div>
+        <div>
+          <h1>EmailPriority</h1>
+          <p>Smart Mail Launcher</p>
+        </div>
+      </div>
+
+      <button id="syncBtn" class="compose-btn">
+        Sincronizar correos
+      </button>
+
+      <nav class="mail-nav">
+        <button class="nav-item active" data-priority="todas">
+          <span class="nav-left">
+            <span class="nav-icon">📥</span>
+            Todos
+          </span>
+          <strong id="navTotal">0</strong>
+        </button>
+
+        <button class="nav-item" data-priority="alta">
+          <span class="nav-left">
+            <span class="priority-dot high"></span>
+            Alta prioridad
+          </span>
+          <strong id="navHigh">0</strong>
+        </button>
+
+        <button class="nav-item" data-priority="media">
+          <span class="nav-left">
+            <span class="priority-dot medium"></span>
+            Media
+          </span>
+          <strong id="navMedium">0</strong>
+        </button>
+
+        <button class="nav-item" data-priority="baja">
+          <span class="nav-left">
+            <span class="priority-dot low"></span>
+            Baja
+          </span>
+          <strong id="navLow">0</strong>
+        </button>
+
+        <button class="nav-item" data-priority="spam">
+          <span class="nav-left">
+            <span class="priority-dot spam"></span>
+            Spam
+          </span>
+          <strong id="navSpam">0</strong>
+        </button>
+      </nav>
+
+      <div class="side-section">
+        <p class="section-title">Cuentas</p>
+        <a class="account-btn" href="/auth/gmail">Conectar Gmail</a>
+        <a class="account-btn muted" href="/auth/outlook">Conectar Outlook</a>
+      </div>
+
+      <div class="side-section">
+        <p class="section-title">IA</p>
+        <button id="retrainBtn" class="account-btn warning">Reentrenar modelo</button>
+        <button id="openSettingsBtn" class="account-btn muted">Configurar prioridad</button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2>Bandeja inteligente</h2>
+          <p id="status">Listo</p>
+        </div>
+
+        <div class="topbar-actions">
+          <select id="contextFilter">
+            <option value="todos">Todos los contextos</option>
+            <option value="trabajo">Trabajo</option>
+            <option value="estudios">Estudios</option>
+            <option value="finanzas">Finanzas</option>
+            <option value="seguridad">Seguridad</option>
+            <option value="compras">Compras</option>
+            <option value="promociones">Promociones</option>
+            <option value="personal">Personal</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+      </header>
+
+      <section class="mail-shell">
+        <section class="mail-list-panel">
+          <div class="list-header">
+            <div>
+              <h3>Correos</h3>
+              <p id="listCounter">0 mensajes</p>
+            </div>
+          </div>
+
+          <div id="emailList" class="email-list"></div>
+        </section>
+
+        <section class="reader-panel">
+          <div id="emptyReader" class="empty-reader">
+            <div class="empty-icon">✉️</div>
+            <h3>Selecciona un correo</h3>
+            <p>El contenido completo aparecerá aquí, como en un cliente de correo profesional.</p>
+          </div>
+
+          <article id="readerContent" class="reader-content hidden">
+            <div class="reader-top">
+              <div>
+                <div id="readerPriority" class="reader-priority">Media</div>
+                <h2 id="readerSubject"></h2>
+                <p id="readerFrom"></p>
+                <p id="readerDate"></p>
+              </div>
+            </div>
+
+            <div id="readerContexts" class="reader-contexts"></div>
+
+            <div class="reader-actions">
+              <button id="readerReplyBtn">Responder</button>
+              <button id="markHighBtn">Alta</button>
+              <button id="markMediumBtn">Media</button>
+              <button id="markLowBtn">Baja</button>
+              <button id="markSpamBtn">Spam</button>
+            </div>
+
+            <div id="readerBody" class="reader-body"></div>
+          </article>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- REPLY MODAL -->
+  <div id="replyModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <span class="app-badge">Respuesta</span>
+          <h2>Responder correo</h2>
+          <p id="replySubject"></p>
+        </div>
+        <button id="closeReplyBtn" class="close-btn">×</button>
+      </div>
+
+      <textarea id="replyBody" placeholder="Escribe tu respuesta..."></textarea>
+
+      <div class="modal-actions">
+        <button id="sendReplyBtn" class="btn primary">Enviar respuesta</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/web/script.js"></script>
+</body>
+</html>
